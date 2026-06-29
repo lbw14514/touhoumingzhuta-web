@@ -28,7 +28,7 @@ mod/README.txt 为原作者原文 未做改动 只在末尾追加了收录说明
 
 ## 许可
 
-Copyright (c) 2026 雾雨卢本伟
+Copyright (c) 2026 宇佐煎香鱼
 
 This project is licensed under the MIT License. Bundled third-party components retain their own licenses, including the launcher's [GPL-3.0 license](th15_web/launcher/LICENSE).
 

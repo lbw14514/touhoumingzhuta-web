@@ -83,12 +83,12 @@ def to_thtx(rgba, fmt):
     raise ValueError('不支持格式 ' + str(fmt))
 
 def make_copy_line(w, h):
-    """©2026 雾雨卢本伟 All rights reserved 深蓝衬线白描边 仿原版式 无可用字体时返回 None"""
+    """©2026 宇佐煎香鱼 All rights reserved 深蓝衬线白描边 仿原版式 无可用字体时返回 None"""
     if FONT is None:
         return None
     img = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     from PIL import ImageDraw, ImageFont
-    text = '\u00a92026 雾雨卢本伟 All rights reserved'
+    text = '\u00a92026 宇佐煎香鱼 All rights reserved'
     size = 27  # 与原版标题版权行字号一致 实测
     font = ImageFont.truetype(str(FONT), size)
     d = ImageDraw.Draw(img)
