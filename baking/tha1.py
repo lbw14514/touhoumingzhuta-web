@@ -90,7 +90,8 @@ class Tha1:
 
 if __name__=='__main__':
     import sys
-    a=Tha1(r'C:/touhou15-web-port/th15/[th15] 东方绀珠传 (汉化版+日文版)/th15.dat')
+    if len(sys.argv)<2: sys.exit('用法 python tha1.py <th15.dat>')
+    a=Tha1(sys.argv[1])
     print('条目',len(a.entries),'表',a.unpacked,'packed',a.packed)
     print('前 10 个:')
     for e in a.entries[:10]: print(' ',e['name'],e['size'])

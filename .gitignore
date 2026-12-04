@@ -17,6 +17,7 @@
 *.a
 *.bin
 *.dat
+baking/*.dat
 *.wav
 *.ogg
 *.flac
@@ -25,6 +26,7 @@
 score*.dat
 *.cfg
 *.log
+mod/thcrap/logs/
 .env
 .npmrc
 
@@ -43,4 +45,3 @@ score*.dat
 **/th15_web/tools/
 **/th10_web/tools/
 tools/architecture/python/
-!baking/th15_full.dat

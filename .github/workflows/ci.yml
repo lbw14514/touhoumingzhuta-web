@@ -1,0 +1,35 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # 只做语法与解析 不跑需要游戏数据的东西
+      - name: python 语法检查
+        run: git ls-files -z '*.py' | xargs -0 python -m py_compile
+      - name: node 语法检查
+        run: git ls-files -z '*.mjs' | xargs -0 -n1 node --check
+      - name: json 解析
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          out = subprocess.run(['git', 'ls-files', '-z', '*.json'], capture_output=True, check=True).stdout
+          for raw in out.split(b'\0'):
+              if not raw:
+                  continue
+              path = raw.decode('utf-8')
+              with open(path, encoding='utf-8') as fh:
+                  json.load(fh)
+          print('json ok')
+          PY

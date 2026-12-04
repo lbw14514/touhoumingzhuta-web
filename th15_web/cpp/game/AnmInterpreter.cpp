@@ -160,7 +160,10 @@ int AnmVm::tick(Rng& rng,float rate){
                 break;
             }
             case 507:bits(visual.render_flags,u32(integer(0)),16,0x10000);break;
-            case 508:{const i32 script_index=integer(0);if(!object_host)return fail("Animation effect host not bound");if(script_index>3)break;const std::string detail=error;if(!object_host->spawn_effect(*this,script_index))return fail((std::string("Animation effect creation failed script=")+std::to_string(script_index)+" anm="+(resource&&!resource->textures.empty()?resource->textures[0].name:std::string("?"))+" detail="+detail).c_str());break;}
+            case 508:{const i32 script_index=integer(0);if(!object_host)return fail("Animation effect host not bound");if(script_index>3)break;// 上限 3 来自 AnmSceneEffects::configure 只实现 kind 0..3 其余静默跳过
+                if(!object_host->spawn_effect(*this,script_index)){const std::string detail=error;// 失败时 configure 已写入 error 失败前取恒为空
+                    return fail((std::string("Animation effect creation failed script=")+std::to_string(script_index)+" anm="+(resource&&!resource->textures.empty()?resource->textures[0].name:std::string("?"))+" detail="+detail).c_str());}
+                break;}
             case 509:if(creation_parent){std::memcpy(variables.integers,creation_parent->variables.integers,sizeof variables.integers);std::memcpy(variables.floats,creation_parent->variables.floats,sizeof variables.floats);std::memcpy(variables.vector,creation_parent->variables.vector,sizeof variables.vector);std::memcpy(variables.extra_integers,creation_parent->variables.extra_integers,sizeof variables.extra_integers);variables.random_scale=creation_parent->variables.random_scale;variables.random_angle=creation_parent->variables.random_angle;variables.random_bound=creation_parent->variables.random_bound;}break;
             case 600:case 601:case 602:case 609:case 610:{const u32 mode=opcode==600?9:opcode==601?13:opcode==602?14:opcode==609?24:25;visual.flags=(visual.flags&~((mode^31u)<<25))|(mode<<25);if(!geometry.allocate(integer(0),opcode>=609))return fail("Animation geometry count outside range");break;}
             case 603:case 606:case 607:case 608:{const u32 mode=opcode==603?16:opcode==606?20:opcode==607?21:22;visual.flags=(visual.flags&~((mode^31u)<<25))|(mode<<25);visual.sprite_size={floating(0),floating(1)};break;}
