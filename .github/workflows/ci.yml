@@ -33,3 +33,15 @@ jobs:
                   json.load(fh)
           print('json ok')
           PY
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # 零依赖 不起浏览器也不装包
+      # production-launcher-browser 要用 emscripten 产物与游戏数据 这里不跑
+      - name: 启动器前端契约
+        run: node --test th15_web/tests/frontend/launcher-contract.test.mjs
