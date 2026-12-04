@@ -1855,7 +1855,6 @@ function commitTouchLayout(layout: TouchLayout) {
 function touchLayoutHasUnsavedChanges() {
   return JSON.stringify(canonicalTouchLayout(touchLayoutDraft)) !== JSON.stringify(touchLayout);
 }
-let toolsInteractionFrame: number | null = null;
 const maxImportBytes = 128 * 1024 * 1024;
 const maxStoredFileBytes = 64 * 1024 * 1024;
 let midiSynth: MidiSynth | null = null;
@@ -3203,9 +3202,7 @@ function render() {
   tools.classList.toggle("mobile-open", state.mobileOpen);
   tools.classList.toggle("mp-mode", multiplayerProduct);
   tools.setAttribute("aria-hidden", String(!state.hasSelection));
-  if (toolsInteractionFrame !== null) cancelAnimationFrame(toolsInteractionFrame);
-  toolsInteractionFrame = null;
-  // 疯狂明珠塔版 工具栏常驻抽屉内 永不置 inert
+  // 工具栏迁入抽屉常驻 上游针对 Chrome hit-test 的 inert 重入 workaround 随之不再需要
   tools.inert = false;
   document.querySelectorAll<HTMLElement>(".game").forEach(card => {
     const candidate = card.dataset.product || card.dataset.game || "";
@@ -3916,7 +3913,7 @@ async function ensureInstalledPackageRuntime(show = true) {
     const expected = Number(generation.descriptor.files[fileId]?.bytes) || 0;
     const objectId = generation.files[fileId]?.objectId;
     if (objectId && expected > 0) dataCheck = { fileId, expected, objectId };
-  } catch {}
+  } catch { /* 描述符缺 DATA 文件 跳过尺寸检查 交给运行时错误 */ }
   if (dataCheck) {
     const stored = await readPackageObject(dataCheck.objectId).catch(() => null);
     const actual = stored?.data instanceof ArrayBuffer ? stored.data.byteLength
@@ -6382,7 +6379,7 @@ $("#languageSelect").addEventListener("change", event => {
   saveGamePreferences();
   resetRuntime();
   render();
-  setStatus(`已选择${entryTitle(languageEntry())}`);
+  setTranslatedStatus("status.selectedProduct", { product: entryTitle(languageEntry()) });
 });
 $("#musicSelect").addEventListener("change", event => {
   const value = $("#musicSelect").value;
@@ -7225,4 +7222,3 @@ bootWatchdog?.ready?.();
 const launcherRoomRoute = !!mpNormalizeRoomCode(new URL(location.href).searchParams.get(mpRoomUrlKey));
 if (!launcherRoomRoute) void siteNotice.load();
 // 疯狂明珠塔版 更新日志改为菜单内手动查看 不再开机自弹
-// if (!launcherRoomRoute && !debugHarness && !touchPreview) void changelog.maybeShowAutomatically();

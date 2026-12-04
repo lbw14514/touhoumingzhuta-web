@@ -58,9 +58,10 @@
   </style>
   <script>
   (function(){
-    if (location.search.indexOf('reset=1') >= 0) {
+    if (new URLSearchParams(location.search).get('reset') === '1') {
       var n = 0;
-      var finish = function () { n++; if (n >= 3) { location.replace('/'); } };
+      // Service Worker / Cache Storage / IndexedDB 三条清理链路各完成一次后跳转
+      var finish = function () { n++; if (n >= 3) { location.replace(new URL('.', location.href).href); } };
       if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); finish(); }).catch(finish);
       else finish();
       if (window.caches && caches.keys) caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).then(finish).catch(finish);
@@ -247,7 +248,7 @@
   </div>
   <div class="sheet">
     <header class="masthead">
-      <div class="brand" aria-label="明珠塔 WEB DEV"><span class="brand-eagler"><span class="brand-title">明珠塔</span><span class="brand-version">DEV</span></span><span class="brand-title">TOUHOU</span></div>
+      <div class="brand" aria-label="東方明珠塔 WEB DEV"><span class="brand-eagler"><span class="brand-title">明珠塔</span><span class="brand-version">DEV</span></span><span class="brand-title">TOUHOU</span></div>
       <nav class="masthead-links" aria-label="站点信息" data-i18n-aria-label="nav.siteInfo">
         <button class="masthead-link motion-toggle contract-hidden" id="lessMotionToggle" type="button" aria-pressed="false"><i aria-hidden="true"></i><span data-i18n="nav.lessMotion">更少动画</span></button>
         <a class="masthead-link" id="originMigrationOpen" href="migrate.html" hidden><span class="masthead-label"><span data-i18n="nav.oldSitePart1">存档</span><wbr><span data-i18n="nav.migrationPart2">恢复</span></span></a>
@@ -258,6 +259,7 @@
           <div class="masthead-menu-panel" id="mastheadMenuPanel" aria-hidden="true" inert>
             <button class="masthead-menu-item" id="siteNoticeToggle" type="button" role="switch" aria-checked="true"><svg class="masthead-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2m6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1z"/></svg><span data-i18n="notice.label">公告</span><i class="site-notice-toggle-state" aria-hidden="true"></i></button>
             <button class="masthead-menu-item" id="changelogOpen" type="button"><svg class="masthead-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21q-3.45 0-6.012-2.287T3.05 13H5.1q.35 2.6 2.313 4.3T12 19q2.925 0 4.963-2.037T19 12t-2.037-4.962T12 5q-1.725 0-3.225.8T6.25 8H9v2H3V4h2v2.35q1.275-1.6 3.113-2.475T12 3q1.875 0 3.513.713t2.85 1.924t1.925 2.85T21 12t-.712 3.513t-1.925 2.85t-2.85 1.925T12 21m2.8-4.8L11 12.4V7h2v4.6l3.2 3.2z"/></svg><span data-i18n="nav.changelog">更新日志</span></button>
+            <a class="masthead-menu-item" href="faq.html"><svg class="masthead-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm0-14a4 4 0 0 0-4 4h2a2 2 0 1 1 4 0c0 .9-.52 1.33-1.28 1.96C11.8 12.72 11 13.57 11 15h2c0-.52.29-.84 1-1.43 1-.82 2-1.65 2-3.57a4 4 0 0 0-4-4Zm-1 11h2v2h-2v-2Z"/></svg><span data-i18n="nav.faq">常见问题</span></a>
             <a class="masthead-menu-item" href="about.html"><svg class="masthead-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.175 10.825Q8 9.65 8 8t1.175-2.825T12 4t2.825 1.175T16 8t-1.175 2.825T12 12t-2.825-1.175M4 20v-2.8q0-.85.438-1.562T5.6 14.55q1.55-.775 3.15-1.162T12 13t3.25.388t3.15 1.162q.725.375 1.163 1.088T20 17.2V20z"/></svg><span data-i18n="nav.about">关于</span></a>
           </div>
         </div>
@@ -267,10 +269,10 @@
     </header>
     <main class="main" id="main">
     <div class="click-hint" id="clickHint">点击任意位置开始游戏</div>
-    <aside class="play-drawer" id="playDrawer" aria-hidden="true">
+    <aside class="play-drawer" id="playDrawer" aria-hidden="true" inert>
       <button class="play-drawer-close" id="playDrawerClose" type="button" aria-label="关闭">×</button>
       <div>
-        <div class="play-drawer-overline">东方明珠塔 ～ REVENGE ON POOR OUTLANDER</div>
+        <div class="play-drawer-overline">東方明珠塔 ～ REVENGE ON POOR OUTLANDER</div>
         <div class="play-drawer-title">游戏设置</div>
       </div>
       <div class="drawer-tools" id="drawerTools"></div>
@@ -280,7 +282,7 @@
       </div>
       <div class="drawer-note">首次启动需校验并安装游戏包 约 130 MB 完成后即可离线游玩 底部按钮开始游戏或导入存档</div>
     </aside>
-<button class="game game-th15" data-game="th15" type="button">
+<button class="game game-th15" data-game="th15" type="button" aria-hidden="true" tabindex="-1">
         
         
         <div class="no"><span class="no-label">15</span></div>
@@ -294,7 +296,7 @@
       
       
       <aside class="tools" aria-hidden="true">
-        <div class="tools-head"><div class="game-id" id="gameId">TH06</div><h3 id="gameTitle">東方紅魔郷</h3><span class="mp-title-badge" id="mpTitleBadge" hidden>MULTIPLAYER</span></div>
+        <div class="tools-head"><div class="game-id" id="gameId">TH15</div><h3 id="gameTitle">東方明珠塔</h3><span class="mp-title-badge" id="mpTitleBadge" hidden>MULTIPLAYER</span></div>
         <aside class="tools-callout tools-callout-caution" id="th08MaintenanceCallout" role="note" aria-labelledby="th08MaintenanceCalloutTitle" hidden>
           <div class="tools-callout-title" id="th08MaintenanceCalloutTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21L12 2l11 19zm11.713-3.287Q13 17.425 13 17t-.288-.712T12 16t-.712.288T11 17t.288.713T12 18t.713-.288M11 15h2v-5h-2z"/></svg><span data-i18n="th08.maintenance.warning">警告</span></div>
           <p data-i18n="th08.maintenance.upstream">该版本的上游本身就存在大量问题，代码质量也并不高。</p>
@@ -834,9 +836,8 @@
   var booted=false;
   function bootOnce(){if(booted)return;booted=true;boot();}
   function selected(){
-    var s=document.querySelectorAll('[role=status]');
-    for(var i=0;i<s.length;i++)if(s[i].textContent.indexOf('已选择')>=0)return true;
-    return false;
+    var b=document.querySelector('button[data-game="th15"]');
+    return !!(b&&b.getAttribute('aria-pressed')==='true');
   }
   function boot(){
     var tries=0;
@@ -853,16 +854,14 @@
     var dst=document.getElementById('drawerTools');
     if(tools&&dst)dst.appendChild(tools);
     var card=document.querySelector('button[data-game="th15"]');
-    if(card)card.addEventListener('click',function(){
-      var d=document.getElementById('playDrawer');
-      if(d&&!d.classList.contains('open')){d.classList.add('open');d.setAttribute('aria-hidden','false');var h=document.getElementById('clickHint');if(h)h.classList.add('gone');}
-    });
+    if(card)card.addEventListener('click',function(){if(drawer&&!drawer.classList.contains('open'))openDrawer(true);});
     var drawer=document.getElementById('playDrawer');
     var hint=document.getElementById('clickHint');
     function openDrawer(o){
       if(!drawer)return;
       drawer.classList.toggle('open',o);
       drawer.setAttribute('aria-hidden',o?'false':'true');
+      drawer.inert=!o;
       if(hint&&o)hint.classList.add('gone');
     }
     document.addEventListener('click',function(ev){
@@ -875,6 +874,7 @@
     if(vr)vr.addEventListener('click',async function(){
       var out=document.getElementById('verifyResult');
       vr.disabled=true;
+      // 流式 SHA-256 内联实现 页面是 pre-module 经典脚本 无法复用 launcher 模块里一次性 Web Crypto 封装
       var K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
       function initH(){return new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);}
       function compress(H,block){
@@ -888,7 +888,7 @@
       function shaNew(){return {H:initH(),buf:new Uint8Array(64),bl:0,total:0};}
       function shaUpd(st,bytes){st.total+=bytes.length;for(var i=0;i<bytes.length;){var take=Math.min(bytes.length-i,64-st.bl);st.buf.set(bytes.subarray(i,i+take),st.bl);st.bl+=take;i+=take;if(st.bl===64){compress(st.H,st.buf);st.bl=0;}}}
       function shaFin(st){
-        var bitLen=st.total*8;var pad=[0x80];
+        var bitLen=st.total*8;
         var zeros=((55-st.total%64)+64)%64;
         var tail=new Uint8Array(1+zeros+8);tail[0]=0x80;
         var hv=bitLen;for(var i=0;i<8;i++)tail[tail.length-1-i]=Math.floor(hv/Math.pow(2,8*i))&255;
@@ -902,7 +902,7 @@
         q.onsuccess=function(){try{var d=q.result;var tx=d.transaction(['objects','generations','installations'],'readwrite');tx.objectStore('objects').clear();tx.objectStore('generations').clear();tx.objectStore('installations').clear();tx.oncomplete=function(){d.close();ok();};tx.onerror=function(){d.close();ok();};tx.onabort=function(){d.close();ok();};}catch(e){ok();}};
         q.onerror=function(){ok();};q.onblocked=function(){ok();};
       });}
-      function storeRevision(){return new Promise(function(ok){
+      function readGameDataRef(){return new Promise(function(ok){
         try{
           var q=indexedDB.open('eagler-touhou-package-store-v1',1);
           q.onupgradeneeded=function(){var d=q.result;['objects','generations','installations'].forEach(function(n){if(!d.objectStoreNames.contains(n))d.createObjectStore(n);});};
@@ -913,9 +913,9 @@
               var tx=d.transaction('generations','readonly');
               var rq=tx.objectStore('generations').getAll();
               rq.onsuccess=function(){
-                var rev=null;
-                (rq.result||[]).forEach(function(g){var f=g&&g.descriptor&&g.descriptor.files&&g.descriptor.files['game-data'];if(g&&g.descriptor&&g.descriptor.game==='th15'&&f&&f.revision)rev=f.revision;});
-                d.close();ok(rev);
+                var ref=null;
+                (rq.result||[]).forEach(function(g){var f=g&&g.descriptor&&g.descriptor.files&&g.descriptor.files['game-data'];if(g&&g.descriptor&&g.descriptor.game==='th15'&&f&&f.revision)ref={revision:f.revision,objectId:g.files&&g.files['game-data']&&g.files['game-data'].objectId};});
+                d.close();ok(ref);
               };
               rq.onerror=function(){d.close();ok(null);};
             }catch(e){try{d.close();}catch(_e){}ok(null);}
@@ -923,6 +923,34 @@
           q.onerror=function(){ok(null);};q.onblocked=function(){ok(null);};
         }catch(e){ok(null);}
       });}
+      function readLocalGameData(objectId){return new Promise(function(ok){
+        if(!objectId){ok(null);return;}
+        try{
+          var q=indexedDB.open('eagler-touhou-package-store-v1',1);
+          q.onupgradeneeded=function(){var d=q.result;['objects','generations','installations'].forEach(function(n){if(!d.objectStoreNames.contains(n))d.createObjectStore(n);});};
+          q.onsuccess=function(){
+            var d=q.result;
+            try{
+              var tx=d.transaction('objects','readonly');
+              var rq=tx.objectStore('objects').get(objectId);
+              rq.onsuccess=function(){
+                var v=rq.result;d.close();
+                if(v&&v.data instanceof ArrayBuffer)ok(v.data);
+                else if(v&&v.blob instanceof Blob)ok(v.blob);
+                else ok(null);
+              };
+              rq.onerror=function(){d.close();ok(null);};
+            }catch(e){try{d.close();}catch(_e){}ok(null);}
+          };
+          q.onerror=function(){ok(null);};q.onblocked=function(){ok(null);};
+        }catch(e){ok(null);}
+      });}
+      async function hashLocal(source){
+        var h=shaNew(),step=4*1024*1024,off=0;
+        if(source instanceof Blob){for(;off<source.size;off+=step)shaUpd(h,new Uint8Array(await source.slice(off,off+step).arrayBuffer()));}
+        else{var bytes=new Uint8Array(source);for(;off<bytes.length;off+=step)shaUpd(h,bytes.subarray(off,off+step));}
+        return shaFin(h);
+      }
       async function clearForRedownload(out,mbT){
         out.textContent='检测到服务器资源更新 正在强制清空本站全部缓存数据…';
         for(const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
@@ -941,25 +969,38 @@
         var resp=await fetch('/packages/th15/th15.data',{cache:'no-store'});
         if(!resp.ok)throw new Error('HTTP '+resp.status);
         var reader=resp.body.getReader();
-        var st=shaNew();var got=0;var lastPct=-1;
+        var st=shaNew();var got=0;var lastMb=-1;
         while(true){
           var r=await reader.read();
           if(r.done)break;
           shaUpd(st,r.value);got+=r.value.length;
           var pct=Math.min(100,Math.floor(got*100/gd.bytes));
           var cur=Math.round(got/1048576);
-          if(cur!==lastPct){lastPct=cur;out.textContent='校验中 '+cur+' / '+mbT+' MB（'+pct+'%）…';}
+          if(cur!==lastMb){lastMb=cur;out.textContent='校验中 '+cur+' / '+mbT+' MB（'+pct+'%）…';}
         }
         var hex=shaFin(st);
         var expect=gd.revision.replace(/^sha256-/,'');
         if(hex===expect&&got===gd.bytes){
-          var localRev=await storeRevision();
-          if(localRev&&localRev!==gd.revision){
+          out.textContent='服务器文件校验通过 正在校验本地已安装数据…';
+          var local=await readGameDataRef();
+          if(local&&local.revision&&local.revision!==gd.revision){
             out.textContent='检测到服务器资源更新（本地版本较旧）';
             await clearForRedownload(out,mbT);
             return;
           }
-          out.textContent='校验通过 本地与服务器一致（'+mbT+' MB）';
+          if(!local||!local.objectId){
+            out.textContent='服务器文件校验通过 本地未安装游戏包（'+mbT+' MB）';
+            vr.disabled=false;
+            return;
+          }
+          var localSource=await readLocalGameData(local.objectId);
+          var localHex=localSource?await hashLocal(localSource):null;
+          if(localHex!==expect){
+            out.textContent='本地已安装游戏包与服务器字节不一致 正在重新下载…';
+            await clearForRedownload(out,mbT);
+            return;
+          }
+          out.textContent='校验通过 服务器与本地已安装字节一致（'+mbT+' MB）';
           vr.disabled=false;
         }else{
           out.textContent='服务器文件与服务器清单不一致（已下载 '+Math.round(got/1048576)+' MB / 清单 '+mbT+' MB）';
@@ -971,12 +1012,6 @@
     var c=document.getElementById('playDrawerClose');
     if(c)c.addEventListener('click',function(){openDrawer(false)});
     document.addEventListener('keydown',function(ev){if(ev.key==='Escape')openDrawer(false)});
-    var m=document.getElementById('megaLaunch');
-    if(!m)return;
-    m.addEventListener('click',function(){
-      var l=document.getElementById('launch');
-      if(l)l.click();
-    });
     setInterval(function(){
       var l=document.getElementById('launch');
       var t=document.querySelector('.tools');
