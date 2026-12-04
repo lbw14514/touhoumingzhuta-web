@@ -630,7 +630,7 @@ body.mp-room-active .mp-spectator-join:disabled{opacity:.35;cursor:not-allowed}
 #th09Charge[hidden],.runtime-diagnostics span[hidden]{display:none}
 
 /* 疯狂明珠塔启动版 */
-.masthead-menu-toggle{display:none}
+/* 更多 按钮不能隐藏 更新日志与公告开关只在该面板内 隐藏后入口全断 */
 .masthead-links .ui-language-control select{min-width:88px}
 .play-drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,94vw);z-index:60;display:grid;grid-template-rows:auto 1fr auto;gap:16px;padding:26px 26px 30px;background:rgba(20,20,19,.94);backdrop-filter:blur(8px);border-left:1px solid rgba(255,255,255,.12);transform:translateX(112%);transition:transform .28s cubic-bezier(.22,.8,.22,1)}
 .play-drawer.open{transform:translateX(0)}
