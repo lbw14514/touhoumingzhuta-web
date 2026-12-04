@@ -122,3 +122,17 @@ EXTRA：返程的高铁
 本仓库只做网页移植与烘焙整合 未修改此目录内任何第三方内容
 thcrap 本体为公共领域 UNLICENSE 本目录未包含其可执行文件
 运行时需自备 thcrap 本体与 game 目录
+-------------------------------------------------------------
+■６．公共领域声明与字体说明（非原作者撰写）
+
+mod/thcrap/UNLICENSE.txt 是 thcrap 本体的公共领域声明原文
+补入时取自 https://github.com/thpatch/thcrap master 分支提交 0ff57b380d0afa7d787c5c798ca25787fbb6fc40 的 UNLICENSE.txt 一字未改
+thcrap 更新器会按 update.json 的 delete 列表删掉旧版这个文件 属上游行为 本仓库保留一份供查阅
+
+mod/thcrap/repos/script_zh-hans/tsa/Touhou_Simhei.ttf 10078272 字节 由 thcrap script_zh-hans 补丁的 tsa 子补丁分发
+tsa/global.js 的 "font": "Touhou Simhei" 指定游戏内字体
+tsa/patch.js 的 "fonts": {"Touhou_Simhei.ttf": true} 表示随补丁启用
+用途是让 STG 正常显示 ♪ 这类原版 BMP 字体缺字
+字体内 name 表记录 nameID 0 为 2022, Mod by ROCO2017 nameID 5 为 Version 1.01 生成工具 FontForge 时间 26-8-2022
+nameID 13 的授权字段是微软随附字体条款 只允许按 Microsoft 产品条款嵌入使用 未附独立许可文件
+本仓库未修改该字体 再分发授权不明确 公开分发前建议向原作者确认或移除

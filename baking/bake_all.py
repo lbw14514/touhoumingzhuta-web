@@ -52,9 +52,12 @@ def load_png_rgba(path, w, h):
         im = im.resize((w, h), Image.LANCZOS)
     return np.array(im)
 
+# THTX 像素格式号 见 th15_web/cpp/game/TextureImage.cpp 的 formats 表
+# 1/4 BGRA8/BGR8 2 ARGB1555 3 RGB565 5 ARGB4444 6 ARGB8332 7 Alpha8
 def to_thtx(rgba, fmt):
     h, w = rgba.shape[:2]
-    R, G, B, A = rgba[:, :, 0].astype(np.uint16), rgba[:, :, 1].astype(np.uint16), rgba[:, :, 2].astype(np.uint16), rgba[:, :, 3].astype(np.uint16)
+    R = rgba[:, :, 0].astype(np.uint16); G = rgba[:, :, 1].astype(np.uint16)
+    B = rgba[:, :, 2].astype(np.uint16); A = rgba[:, :, 3].astype(np.uint16)
     if fmt == 1:
         out = np.empty((h, w, 4), np.uint8)
         out[:, :, 0] = B; out[:, :, 1] = G; out[:, :, 2] = R; out[:, :, 3] = A
@@ -149,11 +152,14 @@ def bake_anm_textures(anm: bytes, pngs: dict, tag: str):
                 if mode == 'transparent':
                     rgba = np.zeros((ph, pw, 4), np.uint8)
                 elif mode == 'mod':
-                    rgba = np.array(Image.open(PATCH / 'title' / 'title_logo.png').convert('RGBA').resize((pw, ph), Image.LANCZOS))
+                    logo = Image.open(PATCH / 'title' / 'title_logo.png').convert('RGBA')
+                    rgba = np.array(logo.resize((pw, ph), Image.LANCZOS))
                 elif mode == 'calibrated':
-                    rgba = np.array(Image.open(HERE / 'logo_slot_calibrated.png').convert('RGBA').resize((pw, ph), Image.LANCZOS))
+                    logo = Image.open(HERE / 'logo_slot_calibrated.png').convert('RGBA')
+                    rgba = np.array(logo.resize((pw, ph), Image.LANCZOS))
                 else:
-                    rgba = np.array(Image.open(HERE / 'logo-slot-chars-600.png').convert('RGBA').resize((pw, ph), Image.LANCZOS))
+                    logo = Image.open(HERE / 'logo-slot-chars-600.png').convert('RGBA')
+                    rgba = np.array(logo.resize((pw, ph), Image.LANCZOS))
             elif os.environ.get('BAKE_LOGO_MODE', 'chars') == 'chars' and name != 'title/title_copy.png':
                 # 其余贴图: thcrap 通用语义 THTX/条目头 = MOD png 原尺寸 精灵 UV 重缩放 不 squeeze
                 pim = Image.open(str(pngs[name])).convert('RGBA')
@@ -259,7 +265,12 @@ def main():
     pt = cpp_lzss(bytes(table))
     et = resource_crypt(pt, (62, 155, 128, len(pt)), encrypt=True)
     # 三字段加法常量是 THA1 头混淆 与 tha1.py/Archive.cpp:12 的减法一一对应
-    hs = struct.pack('<4sIII', b'THA1', (a.unpacked + 123456789) & 0xFFFFFFFF, (len(pt) + 987654321) & 0xFFFFFFFF, (a.count + 135792468) & 0xFFFFFFFF)
+    hs = struct.pack(
+        '<4sIII', b'THA1',
+        (a.unpacked + 123456789) & 0xFFFFFFFF,
+        (len(pt) + 987654321) & 0xFFFFFFFF,
+        (a.count + 135792468) & 0xFFFFFFFF,
+    )
     DST.parent.mkdir(parents=True, exist_ok=True)
     DST.write_bytes(resource_crypt(hs, (27, 55, 16, 16), encrypt=True) + bytes(body) + et)
     print('\n'.join(report))

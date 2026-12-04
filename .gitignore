@@ -4,7 +4,6 @@
 **/.npm-cache/
 **/.pip-cache/
 **/test-results/
-**/tools/node.exe
 **/tools/emsdk/
 **/tools/wasi-sdk*/
 [[]th08[]]*/
@@ -17,13 +16,11 @@
 *.a
 *.bin
 *.dat
-baking/*.dat
 *.wav
 *.ogg
 *.flac
 *.rpy
 *.rpyx
-score*.dat
 *.cfg
 *.log
 mod/thcrap/logs/
@@ -41,7 +38,6 @@ mod/thcrap/logs/
 *.sht
 **/tools/python/
 **/tools/playwright-browsers/
-**/tools/architecture/typescript/node_modules/
 **/th15_web/tools/
 **/th10_web/tools/
 tools/architecture/python/

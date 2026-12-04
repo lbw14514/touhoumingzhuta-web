@@ -49,9 +49,14 @@ python baking/bake_all.py
 
 th15_full.dat 是 96MB 级烘焙产物 未命中的条目直接从原版 dat 复制 因此含原版资源 不入库 需本地生成
 
-生成后把 th15_full.dat 拷到 th15_web 构建输入的 dat 路径 即
-`[th15] 东方绀珠传 (汉化版+日文版)/th15.dat` 再跑 th15_web/scripts/package-release.mjs 生成站点 packages/th15/th15.data
-核对版本一致性用 `sha256sum baking/th15_full.dat`
+package-release.mjs 不读 baking/th15_full.dat 它固定读仓库根下的
+`[th15] 东方绀珠传 (汉化版+日文版)/th15.dat`
+即 th15_web/scripts/package-release.mjs:42 的 `resolve(workspace, ...)` workspace 是 th15_web 的上一级也就是仓库根
+该目录已被 .gitignore 的 `[[]th15[]]*/` 忽略 不会入库
+
+所以烘焙结束后要把 baking/th15_full.dat 复制并改名到上面那个路径 再从仓库根跑
+`node th15_web/scripts/package-release.mjs` 生成站点 packages/th15/th15.data
+复制必须字节一致 用 `sha256sum baking/th15_full.dat` 与 `sha256sum "[th15] 东方绀珠传 (汉化版+日文版)/th15.dat"` 比对后再构建
 
 ## 已知问题
 
